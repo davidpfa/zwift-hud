@@ -10,7 +10,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from aiohttp import WSMsgType, web
+from aiohttp import WSCloseCode, WSMsgType, web
 
 from zwift_hud.config import apply_config_patch, load_config, redact_config, save_config
 from zwift_hud.engine.metrics import MetricsEngine
@@ -146,6 +146,22 @@ class HudApp:
 
         self._tick_task = asyncio.create_task(self._tick_and_broadcast_loop(), name="hud-tick")
 
+    async def close_websockets(self) -> None:
+        clients = list(self._ws_clients)
+        self._ws_clients.clear()
+        if not clients:
+            return
+        await asyncio.gather(
+            *(
+                asyncio.wait_for(
+                    ws.close(code=WSCloseCode.GOING_AWAY, message=b"Server shutdown"),
+                    timeout=1.0,
+                )
+                for ws in clients
+            ),
+            return_exceptions=True,
+        )
+
     async def stop_sources(self) -> None:
         self._stop = True
         if self._tick_task:
@@ -162,10 +178,7 @@ class HudApp:
         if self.relay_monitor:
             await self.relay_monitor.stop()
             self.relay_monitor = None
-        for ws in list(self._ws_clients):
-            with contextlib.suppress(Exception):
-                await ws.close()
-        self._ws_clients.clear()
+        await self.close_websockets()
 
     async def _restart_live_sources_if_needed(self, old_cfg: dict[str, Any], new_cfg: dict[str, Any]) -> None:
         if self.demo_mode:
@@ -246,10 +259,15 @@ class HudApp:
         async def _on_startup(_app: web.Application) -> None:
             await self.start_sources()
 
+        async def _on_shutdown(_app: web.Application) -> None:
+            self._stop = True
+            await self.close_websockets()
+
         async def _on_cleanup(_app: web.Application) -> None:
             await self.stop_sources()
 
         app.on_startup.append(_on_startup)
+        app.on_shutdown.append(_on_shutdown)
         app.on_cleanup.append(_on_cleanup)
         return app
 
@@ -282,6 +300,9 @@ class HudApp:
                         await self.broadcast_json(self.build_state_payload())
                 elif msg.type == WSMsgType.ERROR:
                     break
+        except asyncio.CancelledError:
+            if not self._stop:
+                raise
         finally:
             self._ws_clients.discard(ws)
         return ws

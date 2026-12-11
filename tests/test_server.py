@@ -4,6 +4,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import aiohttp
+from aiohttp import WSMsgType, web
 from aiohttp.test_utils import TestClient, TestServer
 
 from zwift_hud.config import load_config
@@ -70,6 +72,32 @@ class TestHudServer(unittest.IsolatedAsyncioTestCase):
                     mode_msg = json.loads(await ws.receive_str())
                     self.assertEqual(mode_msg["type"], "overlay_mode")
                     self.assertTrue(mode_msg["edit"])
+
+    async def test_graceful_shutdown_closes_active_websocket(self):
+        with tempfile.TemporaryDirectory() as td:
+            cfg_path = Path(td) / "config.json"
+            cfg = load_config(cfg_path)
+            hud = HudApp(cfg=cfg, config_path=cfg_path, demo=True)
+            app = hud.create_web_app()
+
+            runner = web.AppRunner(app, shutdown_timeout=2.0)
+            await runner.setup()
+            site = web.TCPSite(runner, "127.0.0.1", 0)
+            await site.start()
+            port = site._server.sockets[0].getsockname()[1]
+
+            try:
+                async with aiohttp.ClientSession() as session:
+                    ws = await session.ws_connect(f"http://127.0.0.1:{port}/ws")
+                    first_msg = json.loads(await ws.receive_str())
+                    self.assertEqual(first_msg["type"], "state")
+
+                    await runner.cleanup()
+                    close_msg = await asyncio.wait_for(ws.receive(), timeout=2.0)
+                    self.assertEqual(close_msg.type, WSMsgType.CLOSE)
+                    self.assertEqual(close_msg.data, aiohttp.WSCloseCode.GOING_AWAY)
+            finally:
+                await runner.cleanup()
 
 
 if __name__ == "__main__":

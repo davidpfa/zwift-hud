@@ -54,7 +54,14 @@ def main(argv: list[str] | None = None) -> None:
         port,
         port,
     )
-    web.run_app(app, host=host, port=port, print=None)
+    web.run_app(
+        app,
+        host=host,
+        port=port,
+        print=None,
+        access_log=logging.getLogger("aiohttp.access") if args.verbose else None,
+        shutdown_timeout=2.0,
+    )
 
 
 if __name__ == "__main__":
