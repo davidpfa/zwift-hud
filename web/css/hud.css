@@ -434,69 +434,155 @@ body.edit-mode .overlay-toolbar {
   margin-right: 5px;
 }
 
-/* Groups / Peloton Gaps Bar */
-.groups-strip {
+/* Groups / Peloton Vertical Timeline */
+.groups-timeline {
   display: flex;
-  gap: 8px;
-  overflow-x: auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 100%;
+  overflow-y: auto;
+  padding: 2px 0;
+}
+
+.gt-top-pill {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  padding: 4px 14px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #f8fafc;
+}
+
+.gt-overflow {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #e2e8f0;
+  margin: 2px 0;
+}
+
+.gt-track {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
   align-items: stretch;
 }
 
-.group-card {
-  flex: 1 0 112px;
-  background: rgba(255, 255, 255, 0.045);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 9px;
-  padding: 6px 8px;
+.gt-node-row,
+.gt-conn-row {
+  display: grid;
+  grid-template-columns: 1fr 68px 1fr;
+  align-items: center;
+}
+
+.gt-bubble {
+  width: var(--d, 46px);
+  height: var(--d, 46px);
+  border-radius: 50%;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  box-shadow: 0 0 0 5px rgba(52, 58, 70, 0.85), 0 4px 12px rgba(0, 0, 0, 0.45);
+  position: relative;
+  z-index: 2;
+}
+
+.gt-solo {
+  background: radial-gradient(circle at 35% 30%, #eef2f6, #cbd5e1);
+  color: #111827;
+  font-size: 15px;
+}
+
+.gt-pack {
+  background: radial-gradient(circle at 35% 30%, #475569, #1e293b);
+  color: #f8fafc;
+  font-size: 17px;
+}
+
+.gt-self {
+  background: radial-gradient(circle at 50% 35%, #22b8f0, #0284c7 65%, #075985);
+  color: #ffffff;
+  font-size: 20px;
+  box-shadow: 0 0 0 5px rgba(52, 58, 70, 0.92), 0 0 18px rgba(14, 165, 233, 0.45);
+}
+
+.gt-line {
+  width: 3px;
+  margin: -2px auto;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #e2f93c, #9be62f);
+  position: relative;
+  z-index: 1;
+}
+
+.gt-line.gt-closing {
+  background: linear-gradient(180deg, #34d399, #10b981);
+}
+
+.gt-line.gt-opening {
+  background: linear-gradient(180deg, #fbbf24, #f97316);
+}
+
+.gt-gap-cell {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  padding-right: 4px;
+}
+
+.gt-gap {
+  font-size: 14px;
+  font-weight: 800;
+  color: #f8fafc;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.gt-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 4px;
+}
+
+.gt-dots {
+  color: rgba(255, 255, 255, 0.34);
+  font-size: 11px;
+  letter-spacing: 1px;
+  user-select: none;
+}
+
+.gt-stats {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  line-height: 1.15;
 }
 
-.group-card.self-group {
-  background: var(--self-bg);
-  border-color: var(--self-border);
-}
-
-.group-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.group-size {
-  font-size: 10px;
-  padding: 1px 5px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-}
-
-.group-gap {
-  font-size: 17px;
+.gt-watts {
+  font-size: 16px;
   font-weight: 800;
-  margin: 3px 0 2px;
-  display: flex;
-  align-items: baseline;
-  gap: 5px;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
 }
 
-.gap-trend-closing {
-  font-size: 11px;
-  color: #34d399;
+.gt-speed {
+  font-size: 12px;
+  font-weight: 600;
+  color: #cbd5e1;
+  font-variant-numeric: tabular-nums;
 }
 
-.gap-trend-opening {
-  font-size: 11px;
-  color: #f87171;
-}
-
-.group-meta {
-  font-size: 10.5px;
+.gt-unit {
+  font-size: 10px;
+  font-weight: 500;
   color: var(--text-muted);
-  display: flex;
-  justify-content: space-between;
 }
 
 /* Nearby Riders Table */

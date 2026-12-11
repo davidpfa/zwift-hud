@@ -27,6 +27,18 @@ export function fmtGap(gapS) {
   return `${sign}${abs.toFixed(1)}s`;
 }
 
+export function fmtTimelineGap(gapS) {
+  if (Math.abs(gapS) < 0.05) return "0s";
+  const sign = gapS < 0 ? "-" : "+";
+  const abs = Math.abs(gapS);
+  if (abs < 10) return `${sign}${abs.toFixed(1)}s`;
+  if (abs < 60) return `${sign}${Math.round(abs)}s`;
+  const total = Math.round(abs);
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return `${sign}${m}m ${s}s`;
+}
+
 function powerupTag(pu) {
   if (!pu) return "";
   const map = {
@@ -99,7 +111,7 @@ export function renderGroupsWidget(root, state, headerBadgeEl = null) {
       const gapLead = m.gap_to_leader_s ? ` (${fmtGap(-Math.abs(m.gap_to_leader_s))})` : "";
       headerBadgeEl.textContent = `#${m.event_position}/${m.event_total_riders}${gapLead}`;
     } else {
-      headerBadgeEl.textContent = "Δ Gap";
+      headerBadgeEl.textContent = "Groups";
     }
   }
 
@@ -109,34 +121,94 @@ export function renderGroupsWidget(root, state, headerBadgeEl = null) {
     return;
   }
 
-  const html = groups
-    .map((g) => {
-      let trendHtml = "";
-      if (!g.is_self_group && Math.abs(g.gap_delta_s) >= 0.3) {
-        if (g.gap_delta_s < 0) {
-          trendHtml = `<span class="gap-trend-closing">▲ ${Math.abs(g.gap_delta_s).toFixed(1)}s</span>`;
-        } else {
-          trendHtml = `<span class="gap-trend-opening">▼ +${g.gap_delta_s.toFixed(1)}s</span>`;
-        }
-      }
-      const gapDisplay = g.is_self_group ? "PACK" : fmtGap(g.gap_s);
-      return `
-        <div class="group-card ${g.is_self_group ? "self-group" : ""}">
-          <div class="group-top">
-            <span>${esc(g.label)}</span>
-            <span class="group-size">${g.size}</span>
-          </div>
-          <div class="group-gap">${gapDisplay} ${trendHtml}</div>
-          <div class="group-meta">
-            <span>${g.avg_wkg.toFixed(1)} W/kg</span>
-            <span>${g.avg_speed_kmh.toFixed(0)} km/h</span>
+  const foundSelf = groups.findIndex((g) => g.is_self_group);
+  const selfIdx = foundSelf >= 0 ? foundSelf : Math.floor(groups.length / 2);
+
+  const availH = root.clientHeight || 0;
+  const maxNodes = availH > 120 ? Math.max(4, Math.min(8, Math.floor((availH - 72) / 68))) : 7;
+  const targetAhead = Math.min(4, Math.max(2, Math.ceil((maxNodes - 1) * 0.6)));
+  const targetBehind = Math.max(1, maxNodes - 1 - targetAhead);
+
+  let startIdx = Math.max(0, selfIdx - targetAhead);
+  let endIdx = Math.min(groups.length - 1, selfIdx + targetBehind);
+  let used = endIdx - startIdx + 1;
+  while (used < maxNodes && (startIdx > 0 || endIdx < groups.length - 1)) {
+    if (startIdx > 0 && used < maxNodes) {
+      startIdx--;
+      used++;
+    }
+    if (endIdx < groups.length - 1 && used < maxNodes) {
+      endIdx++;
+      used++;
+    }
+  }
+
+  const visibleGroups = groups.slice(startIdx, endIdx + 1);
+  const visSelfIdx = Math.max(0, selfIdx - startIdx);
+  const visibleAthletes = visibleGroups.reduce((acc, g) => acc + (g.size || 0), 0);
+  const aheadHidden = groups.slice(0, startIdx).reduce((acc, g) => acc + (g.size || 0), 0);
+  const behindHidden = groups.slice(endIdx + 1).reduce((acc, g) => acc + (g.size || 0), 0);
+
+  const rowsHtml = [];
+  for (let i = 0; i < visibleGroups.length; i++) {
+    const g = visibleGroups[i];
+    const size = Math.max(1, g.size || 1);
+    let bubbleCls = "gt-pack";
+    let dPx = 48 + Math.min(10, Math.round(Math.log2(Math.max(2, size)) * 3));
+    if (g.is_self_group) {
+      bubbleCls = "gt-self";
+      dPx = 56 + Math.min(10, Math.round(Math.log2(Math.max(1, size)) * 3));
+    } else if (size === 1) {
+      bubbleCls = "gt-solo";
+      dPx = 44;
+    }
+    const innerText = size === 1 ? esc(g.initials || "?") : String(size);
+    const titleTip = `${esc(g.label || "")} • ${esc(g.leader_name || "")} (${(g.avg_wkg || 0).toFixed(1)} W/kg)`;
+
+    rowsHtml.push(`
+      <div class="gt-node-row">
+        <div class="gt-left"></div>
+        <div class="gt-bubble ${bubbleCls}" style="--d:${dPx}px" title="${titleTip}">${innerText}</div>
+        <div class="gt-right">
+          <span class="gt-dots">···</span>
+          <div class="gt-stats" title="${titleTip}">
+            <div class="gt-watts">${Math.round(g.avg_watts || 0)}<span class="gt-unit"> w</span></div>
+            <div class="gt-speed">${Math.round(g.avg_speed_kmh || 0)}<span class="gt-unit"> kph</span></div>
           </div>
         </div>
-      `;
-    })
-    .join("");
+      </div>
+    `);
 
-  root.innerHTML = `<div class="groups-strip">${html}</div>`;
+    if (i < visibleGroups.length - 1) {
+      const target = i < visSelfIdx ? visibleGroups[i] : visibleGroups[i + 1];
+      const segGap = Math.abs((visibleGroups[i + 1].gap_s || 0) - (visibleGroups[i].gap_s || 0));
+      const lineH = Math.max(18, Math.min(38, Math.round(16 + Math.log1p(segGap) * 5)));
+      const delta = target.gap_delta_s || 0;
+      const trendCls = delta <= -0.5 ? "gt-closing" : delta >= 0.5 ? "gt-opening" : "";
+      rowsHtml.push(`
+        <div class="gt-conn-row">
+          <div class="gt-gap-cell">
+            <span class="gt-gap">${fmtTimelineGap(target.gap_s || 0)}</span>
+            <span class="gt-dots">···</span>
+          </div>
+          <div class="gt-line ${trendCls}" style="height:${lineH}px"></div>
+          <div></div>
+        </div>
+      `);
+    }
+  }
+
+  const aheadHtml = aheadHidden > 0 ? `<div class="gt-overflow">+${aheadHidden} AHEAD</div>` : "";
+  const behindHtml = behindHidden > 0 ? `<div class="gt-overflow">+${behindHidden} BEHIND</div>` : "";
+
+  root.innerHTML = `
+    <div class="groups-timeline">
+      <div class="gt-top-pill">${visibleAthletes} ATHLETE${visibleAthletes === 1 ? "" : "S"}</div>
+      ${aheadHtml}
+      <div class="gt-track">${rowsHtml.join("")}</div>
+      ${behindHtml}
+    </div>
+  `;
 }
 
 export function renderNearbyWidget(root, state) {

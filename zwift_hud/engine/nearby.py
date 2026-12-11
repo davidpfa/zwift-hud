@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import collections
 import math
+import re
 import time
 from dataclasses import dataclass
 from typing import Any
@@ -43,6 +44,21 @@ def format_country(code: int | str) -> str:
     if isinstance(code, str):
         return code[:3].upper()
     return COUNTRY_CODES.get(int(code), "")
+
+
+_BRACKET_TAG_RE = re.compile(r"\s*[\[\(\<].*?[\]\)\>]")
+_WORD_RE = re.compile(r"[A-Za-z0-9]+")
+
+
+def rider_initials(name: str) -> str:
+    """Return 2-character initials for a rider name, ignoring club tags like [SDBC]."""
+    cleaned = _BRACKET_TAG_RE.sub(" ", name or "")
+    tokens = [t for t in _WORD_RE.findall(cleaned) if any(ch.isalpha() for ch in t)]
+    if len(tokens) >= 2:
+        return (tokens[0][0] + tokens[-1][0]).upper()
+    if len(tokens) == 1:
+        return tokens[0][:2].upper()
+    return "?"
 
 
 @dataclass
@@ -278,6 +294,7 @@ class NearbyEngine:
                 "avg_wkg": round(avg_wkg, 2),
                 "avg_speed_kmh": round(avg_spd, 1),
                 "leader_name": cl[0]["name"],
+                "initials": rider_initials(cl[0]["name"]),
             })
 
         return out

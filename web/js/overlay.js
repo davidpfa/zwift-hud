@@ -12,10 +12,9 @@ import {
 function getDefaultLayout() {
   const W = Math.max(960, window.innerWidth || 1920);
   const H = Math.max(640, window.innerHeight || 1080);
-  const gw = Math.min(620, Math.round(W * 0.32));
   return {
-    groups: { x: Math.round((W - gw) / 2), y: 108, w: gw, h: 122, visible: true },
-    nearby: { x: 18, y: 220, w: 430, h: Math.min(450, Math.max(240, H - 430)), visible: true },
+    groups: { x: 18, y: 140, w: 248, h: Math.min(540, Math.max(360, H - 360)), visible: true },
+    nearby: { x: 280, y: 220, w: 420, h: Math.min(450, Math.max(240, H - 430)), visible: true },
     telemetry: { x: 18, y: H - 190, w: 560, h: 172, visible: true },
     graph: { x: 594, y: H - 190, w: Math.max(340, Math.min(560, W - 994)), h: 172, visible: true },
     draft_elev: { x: W - 398, y: H - 372, w: 380, h: 168, visible: true },
@@ -31,7 +30,11 @@ let layoutInitialized = false;
 function applyLayout(layout) {
   const defaults = getDefaultLayout();
   for (const [id, def] of Object.entries(defaults)) {
-    const spec = { ...def, ...(layout?.[id] || {}) };
+    let raw = layout?.[id];
+    if (id === "groups" && raw && raw.w > 380 && raw.h < 200) {
+      raw = null;
+    }
+    const spec = { ...def, ...(raw || {}) };
     currentLayout[id] = spec;
     const el = document.getElementById(`widget-${id}`);
     if (!el) continue;
@@ -50,7 +53,7 @@ function applyLayout(layout) {
 
 function saveLayoutToServer() {
   try {
-    localStorage.setItem("zwift_hud_layout_v2", JSON.stringify(currentLayout));
+    localStorage.setItem("zwift_hud_layout_v3", JSON.stringify(currentLayout));
   } catch {}
   apiPost("/api/config", { layout: currentLayout }).catch(() => {});
 }
@@ -112,7 +115,7 @@ function initDragAndResize() {
         const origH = currentLayout[id].h;
 
         const onMove = (m) => {
-          currentLayout[id].w = Math.max(240, Math.round(origW + (m.clientX - startX)));
+          currentLayout[id].w = Math.max(200, Math.round(origW + (m.clientX - startX)));
           currentLayout[id].h = Math.max(96, Math.round(origH + (m.clientY - startY)));
           el.style.width = `${currentLayout[id].w}px`;
           el.style.height = `${currentLayout[id].h}px`;
@@ -173,7 +176,7 @@ document.getElementById("btn-scale-up")?.addEventListener("click", () => {
 initDragAndResize();
 
 try {
-  const cached = JSON.parse(localStorage.getItem("zwift_hud_layout_v2") || "null");
+  const cached = JSON.parse(localStorage.getItem("zwift_hud_layout_v3") || "null");
   if (cached) applyLayout(cached);
   else applyLayout(getDefaultLayout());
 } catch {

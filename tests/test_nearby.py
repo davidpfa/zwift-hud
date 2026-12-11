@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from zwift_hud.engine.nearby import NearbyEngine
+from zwift_hud.engine.nearby import NearbyEngine, rider_initials
 from zwift_hud.proto import PlayerState
 from zwift_hud.sources.zwift_relay import ProfileCache
 
@@ -65,6 +65,9 @@ class TestNearbyEngine(unittest.TestCase):
             nearby_ev, groups_ev = eng.snapshot(default_ftp=250.0, now=101.0)
             self.assertEqual([r["id"] for r in nearby_ev], [2, 3, 1, 4, 5])
             self.assertEqual(groups_ev[2]["size"], 1)
+            self.assertEqual(groups_ev[2]["initials"], "R5")
+            self.assertEqual(rider_initials("David Pfannenstiel [SDBC]"), "DP")
+            self.assertEqual(rider_initials("M. Van Der Berg"), "MB")
 
 
 if __name__ == "__main__":

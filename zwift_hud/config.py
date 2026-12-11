@@ -12,8 +12,8 @@ DEFAULT_CONFIG_PATH = Path.home() / ".config" / "zwift-hud" / "config.json"
 
 DEFAULT_LAYOUT: dict[str, Any] = {
     "telemetry": {"x": 18, "y": 890, "w": 560, "h": 172, "visible": True},
-    "groups": {"x": 1000, "y": 108, "w": 580, "h": 122, "visible": True},
-    "nearby": {"x": 18, "y": 230, "w": 430, "h": 440, "visible": True},
+    "groups": {"x": 18, "y": 140, "w": 248, "h": 520, "visible": True},
+    "nearby": {"x": 280, "y": 220, "w": 420, "h": 440, "visible": True},
     "graph": {"x": 594, "y": 890, "w": 540, "h": 172, "visible": True},
     "draft_elev": {"x": 2180, "y": 706, "w": 380, "h": 170, "visible": True},
     "chat": {"x": 2180, "y": 890, "w": 380, "h": 172, "visible": True},

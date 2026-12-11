@@ -64,15 +64,18 @@ class DemoSource:
         self._task: asyncio.Task | None = None
         self._rng = random.Random(42)
 
-        # Build 25 riders across 4 groups: Breakaway (-18s), Your Pack (0s), Chase 1 (+12s), Chase 2 (+29s)
+        # Build 25 riders across solo chasers & packs for a realistic vertical timeline.
         # Index 0 ("You") sits inside Your Pack so there are riders both ahead and behind.
         self._riders: list[dict] = []
         group_offsets = (
             [(0.0, 10.2)]               # Index 0: You (Your Pack)
-            + [(-210.0, 10.6)] * 4      # Breakaway (~19-21s ahead)
-            + [(0.0, 10.2)] * 9         # Rest of Your Pack
-            + [(125.0, 10.35)] * 6      # Chase 1 (closing slowly!)
-            + [(310.0, 9.85)] * 5       # Chase 2 (dropping slightly)
+            + [(-520.0, 10.7)]          # Solo rider far ahead
+            + [(-340.0, 10.5)]          # Solo rider ahead
+            + [(-185.0, 10.6)] * 3      # 3-rider Breakaway
+            + [(0.0, 10.2)] * 8         # Rest of Your Pack (9 total)
+            + [(155.0, 10.35)]          # Solo chaser behind
+            + [(290.0, 10.1)] * 5       # Chase 1
+            + [(540.0, 9.8)] * 5        # Chase 2
         )
         for idx, ((first, last, cc), (base_offset_m, base_spd)) in enumerate(zip(DEMO_NAMES, group_offsets)):
             rid = DEMO_SELF_ID + idx
