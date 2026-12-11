@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zwift HUD Dashboard</title>
+  <link rel="stylesheet" href="/static/css/hud.css">
+</head>
+<body class="dashboard-body">
+  <div class="dash-shell">
+    <header class="dash-topbar">
+      <div class="dash-brand">
+        <span>Zwift HUD</span>
+        <span class="status-badge" id="dash-status">Connecting...</span>
+        <span class="status-badge" id="dash-world">World: --</span>
+      </div>
+      <div class="dash-actions">
+        <button class="btn" id="btn-lap">New Lap</button>
+        <button class="btn" id="btn-overlay-edit">Unlock Overlay Layout</button>
+        <button class="btn btn-primary" id="btn-toggle-settings">Settings</button>
+      </div>
+    </header>
+
+    <section class="settings-drawer hidden" id="settings-drawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>Settings &amp; Zwift Accounts</strong>
+        <span id="cfg-save-status" style="font-size:12px;color:#6ee7b7;font-weight:700;"></span>
+      </div>
+      <form id="settings-form">
+        <div class="settings-grid">
+          <div class="field-group">
+            <label for="cfg-ftp">FTP (Watts)</label>
+            <input id="cfg-ftp" type="number" min="50" max="700" required>
+          </div>
+          <div class="field-group">
+            <label for="cfg-weight">Weight (kg)</label>
+            <input id="cfg-weight" type="number" step="0.1" min="30" max="200" required>
+          </div>
+          <div class="field-group">
+            <label for="cfg-cp">Critical Power (W)</label>
+            <input id="cfg-cp" type="number" min="50" max="700">
+          </div>
+          <div class="field-group">
+            <label for="cfg-wprime">W' (Joules)</label>
+            <input id="cfg-wprime" type="number" min="5000" max="50000" step="500">
+          </div>
+          <div class="field-group">
+            <label for="cfg-hud-scale">Overlay HUD Scale (%)</label>
+            <input id="cfg-hud-scale" type="number" min="60" max="250" step="10">
+          </div>
+          <div class="field-group">
+            <label for="cfg-trainer-ip">Trainer DirCon IP (optional)</label>
+            <input id="cfg-trainer-ip" type="text" placeholder="192.168.1.50">
+          </div>
+          <div class="field-group">
+            <label for="cfg-gap-thresh">Group Split Threshold (s)</label>
+            <input id="cfg-gap-thresh" type="number" step="0.1" min="0.5" max="10">
+          </div>
+          <div class="field-group">
+            <label for="cfg-main-user">Main Zwift Email</label>
+            <input id="cfg-main-user" type="text" placeholder="you@example.com">
+          </div>
+          <div class="field-group">
+            <label for="cfg-main-pass">Main Zwift Password</label>
+            <input id="cfg-main-pass" type="password">
+          </div>
+          <div class="field-group">
+            <label for="cfg-main-id">Main Rider ID (optional)</label>
+            <input id="cfg-main-id" type="number" placeholder="Auto-resolved from email">
+          </div>
+          <div class="field-group">
+            <label for="cfg-mon-user">Monitor Zwift Email (free acct)</label>
+            <input id="cfg-mon-user" type="text" placeholder="you+monitor@example.com">
+          </div>
+          <div class="field-group">
+            <label for="cfg-mon-pass">Monitor Zwift Password</label>
+            <input id="cfg-mon-pass" type="password">
+          </div>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:10px;align-items:center;">
+          <button type="submit" class="btn btn-primary">Save &amp; Apply</button>
+          <span style="font-size:11px;color:var(--text-muted)">Saved locally in <code>~/.config/zwift-hud/config.json</code> (0600)</span>
+        </div>
+      </form>
+    </section>
+
+    <div class="dash-grid">
+      <section class="hud-widget">
+        <div class="widget-header"><span>Power &amp; Telemetry</span><span>W'bal &amp; Zones</span></div>
+        <div class="widget-body" id="dash-telemetry"></div>
+      </section>
+
+      <section class="hud-widget" style="min-height:190px;">
+        <div class="widget-header"><span>Live Graph (3m)</span><span>PWR / HR / CAD / W'</span></div>
+        <div class="widget-body" id="dash-graph"></div>
+      </section>
+    </div>
+
+    <div class="dash-grid">
+      <section class="hud-widget">
+        <div class="widget-header"><span>Peloton &amp; Group Gaps</span><span id="dash-groups-badge">&Delta; Gap</span></div>
+        <div class="widget-body" id="dash-groups"></div>
+      </section>
+
+      <section class="hud-widget" style="min-height:175px;">
+        <div class="widget-header"><span>Draft &amp; Elevation</span><span>VAM / Grade</span></div>
+        <div class="widget-body" id="dash-draft-elev"></div>
+      </section>
+    </div>
+
+    <div class="dash-grid">
+      <section class="hud-widget" style="min-height:360px;">
+        <div class="widget-header">
+          <span>Nearby Riders</span>
+          <button class="btn btn-chip" id="dash-event-filter">Event Only</button>
+        </div>
+        <div class="widget-body" id="dash-nearby"></div>
+      </section>
+
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <section class="hud-widget" style="min-height:220px;">
+          <div class="widget-header"><span>Peak Power &amp; Laps</span><span>Ride</span></div>
+          <div class="widget-body" id="dash-laps"></div>
+        </section>
+
+        <section class="hud-widget" style="min-height:160px;">
+          <div class="widget-header"><span>Chat &amp; Ride-Ons</span><span>Feed</span></div>
+          <div class="widget-body" id="dash-chat"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/static/js/dashboard.js"></script>
+</body>
+</html>

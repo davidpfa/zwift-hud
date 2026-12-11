@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zwift HUD Overlay</title>
+  <link rel="stylesheet" href="/static/css/hud.css">
+</head>
+<body class="overlay-body">
+  <div class="overlay-toolbar">
+    <span style="font-weight:700;color:#ffd3b6">Edit HUD</span>
+    <button class="btn btn-chip active" data-toggle-widget="telemetry">Telemetry</button>
+    <button class="btn btn-chip active" data-toggle-widget="groups">Groups</button>
+    <button class="btn btn-chip active" data-toggle-widget="nearby">Nearby</button>
+    <button class="btn btn-chip active" data-toggle-widget="graph">Graph</button>
+    <button class="btn btn-chip active" data-toggle-widget="draft_elev">Draft/Elev</button>
+    <button class="btn btn-chip active" data-toggle-widget="chat">Chat</button>
+    <button class="btn btn-chip" data-toggle-widget="laps">Laps</button>
+    <span class="scale-group">
+      <button class="btn btn-chip" id="btn-scale-down">-</button>
+      <span id="scale-label" style="font-size:11px;font-weight:700;min-width:36px;text-align:center">100%</span>
+      <button class="btn btn-chip" id="btn-scale-up">+</button>
+    </span>
+    <button class="btn" id="btn-reset-layout">Reset Layout</button>
+    <button class="btn btn-primary" id="btn-lock-overlay">Lock (Click-Through)</button>
+  </div>
+
+  <div class="overlay-canvas">
+    <section class="hud-widget" id="widget-telemetry" data-widget-id="telemetry">
+      <div class="widget-header">
+        <span>Power &amp; Telemetry</span>
+        <span id="overlay-mode-badge">W'bal</span>
+      </div>
+      <div class="widget-body"></div>
+      <div class="resize-handle"></div>
+    </section>
+
+    <section class="hud-widget" id="widget-groups" data-widget-id="groups">
+      <div class="widget-header">
+        <span>Peloton &amp; Group Gaps</span>
+        <span id="groups-header-badge">&Delta; Gap</span>
+      </div>
+      <div class="widget-body"></div>
+      <div class="resize-handle"></div>
+    </section>
+
+    <section class="hud-widget" id="widget-nearby" data-widget-id="nearby">
+      <div class="widget-header">
+        <span>Nearby Riders</span>
+        <button class="btn btn-chip" id="btn-event-filter" title="Show event riders only">Event Only</button>
+      </div>
+      <div class="widget-body"></div>
+      <div class="resize-handle"></div>
+    </section>
+
+    <section class="hud-widget" id="widget-graph" data-widget-id="graph">
+      <div class="widget-header">
+        <span>Live Graph (3m)</span>
+        <span>PWR / HR / CAD / W'</span>
+      </div>
+      <div class="widget-body"></div>
+      <div class="resize-handle"></div>
+    </section>
+
+    <section class="hud-widget" id="widget-draft_elev" data-widget-id="draft_elev">
+      <div class="widget-header">
+        <span>Draft &amp; Elevation</span>
+        <span>VAM / Grade</span>
+      </div>
+      <div class="widget-body"></div>
+      <div class="resize-handle"></div>
+    </section>
+
+    <section class="hud-widget" id="widget-chat" data-widget-id="chat">
+      <div class="widget-header">
+        <span>Chat &amp; Ride-Ons</span>
+        <span>Feed</span>
+      </div>
+      <div class="widget-body"></div>
+      <div class="resize-handle"></div>
+    </section>
+
+    <section class="hud-widget" id="widget-laps" data-widget-id="laps">
+      <div class="widget-header">
+        <span>Peak Power &amp; Laps</span>
+        <button class="btn btn-chip" id="btn-lap-overlay">+ Lap</button>
+      </div>
+      <div class="widget-body"></div>
+      <div class="resize-handle"></div>
+    </section>
+  </div>
+
+  <script type="module" src="/static/js/overlay.js"></script>
+</body>
+</html>

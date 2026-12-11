@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*$py.class
+overlay/zwift-hud-overlay
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+config.json
+*.local.*
+.env
+.DS_Store
+*.swp
+*.swo
